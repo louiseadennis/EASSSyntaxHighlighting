@@ -1,0 +1,58 @@
+{
+    parserClass="language.parser.EASSParser"
+
+    extends="com.intellij.extapi.psi.ASTWrapperPsiElement"
+
+    psiClassPrefix="EASS"
+    psiImplClassSuffix="Impl"
+    psiPackage="language.psi.impl"
+
+    elementTypeHolderClass="language.psi.EASSTypes"
+    elementTypeClass="grammar.EASSElementType"
+    tokenTypeClass="grammar.EASSTokenType"
+}
+
+
+mas  ::= eassagents;
+
+eassagents ::= EASS (g=eassagent)+;
+
+
+eassagent ::=  (EASS?)
+	(NAME | NAME_PM | ABSTRACTION) w=CONST
+	// BELIEF_BLOCKS should all be litlists from LogicalFmlas grammar
+	BELIEFS (bs=BELIEF_BLOCK)*
+	// RR_BLOCKS should be rulelists from LogicalFmlas grammar
+	(BELIEFRULES (RR_NEWLINE)* (rr=RR_BLOCK)* )?
+	((CAP_IB | CAP_RR) (CAP_NEWLINE)* (cap=capability)*)?
+	(GOAL_IB | GOAL_RR | GOAL_C) (gs=initial_goal)*
+	PLANS (p=eass_plan)+;
+
+
+capability ::=
+    	CAP_CURLYOPEN CAP_BLOCK CAP_CURLYCLOSE
+    	CAP_BLOCK
+    	CAP_CURLYOPEN CAP_BLOCK  CAP_CURLYCLOSE;
+
+
+eass_plan ::=
+    event
+    		COLON CURLYOPEN  guard_atom  (COMMA  guard_atom )* CURLYCLOSE
+    		(RULEARROW
+    		 eass_deed  (COMMA d=eass_deed )*)?
+    		SEMI ;
+
+
+eass_deed  ::= (
+			((PLUS (fof_expr  | SHRIEK g=goal | LOCK))
+				|
+			(MINUS (fof_expr  | SHRIEK g=goal | LOCK)))
+				|
+			QUERYCOM q=query |
+			action |
+			waitfor
+		);
+
+
+query::= OPEN fof_expr CLOSE;
+

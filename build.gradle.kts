@@ -2,6 +2,7 @@ plugins {
     id("java")
     id("org.jetbrains.kotlin.jvm") version "1.9.20"
     id("org.jetbrains.intellij") version "1.16.0"
+    id("org.jetbrains.grammarkit") version "2023.3.0.2"
 }
 
 group = "language.EASSLanguage"
@@ -9,6 +10,10 @@ version = "1.0-SNAPSHOT"
 
 repositories {
     mavenCentral()
+}
+
+dependencies {
+    implementation("org.jetbrains:annotations:24.0.1")
 }
 
 // Configure Gradle IntelliJ Plugin
@@ -43,5 +48,17 @@ tasks {
 
     publishPlugin {
         token.set(System.getenv("PUBLISH_TOKEN"))
+    }
+
+    generateLexer {
+        sourceFile.set(file("src/main/language/EASS.flex"))
+        targetOutputDir.set(file("src/main/gen/language"))
+        purgeOldFiles.set(true)
+    }
+}
+
+sourceSets {
+    main {
+        java.srcDirs("src/main/gen")
     }
 }
